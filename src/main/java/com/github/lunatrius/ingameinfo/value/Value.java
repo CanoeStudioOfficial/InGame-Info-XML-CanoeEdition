@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 
 public abstract class Value {
     private static final Pattern PATTERN = Pattern.compile("\\{([a-z0-9]+)\\}", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NUMBER_PATTERN = Pattern.compile("^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$");
     private static final Matcher MATCHER = PATTERN.matcher("");
     protected static List<Info> info;
 
@@ -41,6 +42,10 @@ public abstract class Value {
 
     public String getType() {
         return ValueRegistry.INSTANCE.forClass(getClass());
+    }
+
+    public static boolean isNumeric(final String str) {
+        return str != null && NUMBER_PATTERN.matcher(str).matches();
     }
 
     public Value setRawValue(final String value, final boolean isText) {

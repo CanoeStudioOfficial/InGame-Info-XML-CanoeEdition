@@ -2,6 +2,9 @@ package com.github.lunatrius.ingameinfo.value;
 
 import com.github.lunatrius.ingameinfo.value.registry.ValueRegistry;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class ValueLogic extends ValueComplex {
     @Override
     public boolean isValidSize() {
@@ -138,27 +141,46 @@ public abstract class ValueLogic extends ValueComplex {
     public static class ValueEqual extends ValueLogic {
         @Override
         public String getValue() {
-            try {
-                final double current = getDoubleValue(0);
-
-                for (final Value operand : this.values.subList(1, this.values.size())) {
-                    final double next = operand.getDoubleValue();
-                    if (current != next) {
-                        return String.valueOf(false);
-                    }
-                }
-                return String.valueOf(true);
-            } catch (final Exception e) {
-                final String current = replaceVariables(getValue(0));
-
-                for (final Value operand : this.values.subList(1, this.values.size())) {
-                    final String next = replaceVariables(operand.getValue());
-                    if (!current.equals(next)) {
-                        return String.valueOf(false);
-                    }
-                }
-                return String.valueOf(true);
+            final List<String> operands = new ArrayList<String>(this.values.size());
+            for (final Value value : this.values) {
+                operands.add(value.getReplacedValue());
             }
+
+            if (isNumericComparison(operands)) {
+                final double current = Double.parseDouble(operands.get(0));
+
+                for (int i = 1; i < operands.size(); i++) {
+                    if (current != Double.parseDouble(operands.get(i))) {
+                        return String.valueOf(false);
+                    }
+                }
+            } else {
+                final String current = operands.get(0);
+
+                for (int i = 1; i < operands.size(); i++) {
+                    if (!current.equals(operands.get(i))) {
+                        return String.valueOf(false);
+                    }
+                }
+            }
+
+            return String.valueOf(true);
+        }
+
+        private boolean isNumericComparison(final List<String> operands) {
+            for (final Value value : this.values) {
+                if (value instanceof ValueSimple.ValueString) {
+                    return false;
+                }
+            }
+
+            for (final String operand : operands) {
+                if (!Value.isNumeric(operand)) {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 

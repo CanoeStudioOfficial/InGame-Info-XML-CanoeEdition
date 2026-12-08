@@ -33,14 +33,6 @@ public abstract class ValueSimple extends Value {
 
     public static class ValueString extends ValueSimple {
         @Override
-        public String getType() {
-            if (this.value.matches("^-?\\d+(\\.\\d+)?$")) {
-                return ValueRegistry.INSTANCE.forClass(ValueNumber.class);
-            }
-            return super.getType();
-        }
-
-        @Override
         public String getValue() {
             return this.value;
         }

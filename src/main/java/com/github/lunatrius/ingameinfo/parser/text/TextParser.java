@@ -164,7 +164,7 @@ public class TextParser implements IParser {
     }
 
     private boolean string(final List<Value> values, final String lexem) {
-        final Value value = Value.fromString("str").setRawValue(lexem, true);
+        final Value value = Value.fromString(Value.isNumeric(lexem) ? "num" : "str").setRawValue(lexem, true);
         values.add(value);
         return true;
     }
